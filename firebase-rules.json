@@ -1,0 +1,97 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "rooms": {
+      "$roomCode": {
+
+        ".write": "auth != null && !data.exists() && newData.child('hostUid').val() === auth.uid",
+        ".read": "auth != null && data.child('players').hasChild(auth.uid)",
+
+        "hostUid": { ".validate": "newData.isString()" },
+        "createdAt": { ".validate": true },
+
+        "status": {
+          ".write": "auth != null && root.child('rooms').child($roomCode).child('hostUid').val() === auth.uid",
+          ".validate": "newData.isString() && (newData.val() === 'waiting' || newData.val() === 'countdown' || newData.val() === 'playing' || newData.val() === 'finished')"
+        },
+
+        "turn": {
+          ".write": "auth != null && ((root.child('rooms').child($roomCode).child('status').val() === 'playing' && root.child('rooms').child($roomCode).child('turn').val() === auth.uid) || root.child('rooms').child($roomCode).child('hostUid').val() === auth.uid)"
+        },
+
+        "firstPlayer": {
+          ".write": "auth != null && root.child('rooms').child($roomCode).child('hostUid').val() === auth.uid"
+        },
+
+        "lastNumber": {
+          ".write": "auth != null && root.child('rooms').child($roomCode).child('status').val() === 'playing' && root.child('rooms').child($roomCode).child('turn').val() === auth.uid"
+        },
+
+        "lastSelectedBy": {
+          ".write": "auth != null && newData.val() === auth.uid && root.child('rooms').child($roomCode).child('status').val() === 'playing' && root.child('rooms').child($roomCode).child('turn').val() === auth.uid"
+        },
+
+        "winner": {
+          ".write": "auth != null && root.child('rooms').child($roomCode).child('status').val() === 'playing' && root.child('rooms').child($roomCode).child('players').hasChild(auth.uid) && newData.val() === auth.uid"
+        },
+
+        "round": {
+          ".write": "auth != null && root.child('rooms').child($roomCode).child('hostUid').val() === auth.uid",
+          ".validate": "newData.isNumber()"
+        },
+
+        "calledNumbers": {
+          "$num": {
+            "//": "ONE shared list — the ONLY marking source for both players' private boards. Whoever currently holds the turn may add a number tapped on THEIR OWN board. !data.exists() enforces global uniqueness: once a number is called by either player, it can never be called again by anyone.",
+            ".write": "auth != null && root.child('rooms').child($roomCode).child('status').val() === 'playing' && root.child('rooms').child($roomCode).child('turn').val() === auth.uid && !data.exists()",
+            ".validate": "newData.val() === true && $num >= 1 && $num <= 25"
+          },
+          ".write": "auth != null && root.child('rooms').child($roomCode).child('hostUid').val() === auth.uid && root.child('rooms').child($roomCode).child('status').val() !== 'playing'"
+        },
+
+        "players": {
+          "$uid": {
+
+            ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('rooms').child($roomCode).child('status').val() === 'waiting' && root.child('rooms').child($roomCode).child('players').numChildren() < 2",
+
+            "name": {
+              ".write": "auth != null && auth.uid === $uid && !root.child('rooms').child($roomCode).child('players').child($uid).child('name').exists()",
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
+            },
+
+            "joinedAt": { ".write": "auth != null && auth.uid === $uid" },
+
+            "connected": {
+              ".write": "auth != null && auth.uid === $uid",
+              ".validate": "newData.isBoolean()"
+            },
+
+            "lastSeen": { ".write": "auth != null && auth.uid === $uid" },
+
+            "linesCompleted": {
+              ".write": "auth != null && auth.uid === $uid",
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5"
+            },
+
+            "readyForRematch": {
+              ".write": "auth != null && (auth.uid === $uid || root.child('rooms').child($roomCode).child('hostUid').val() === auth.uid)",
+              ".validate": "newData.isBoolean()"
+            }
+          }
+        }
+      }
+    },
+
+    "privateBoards": {
+      "$roomCode": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($roomCode).child('players').child($uid).exists() && (root.child('rooms').child($roomCode).child('status').val() === 'waiting' || root.child('rooms').child($roomCode).child('status').val() === 'finished')",
+          ".validate": "newData.hasChildren()"
+        }
+      }
+    }
+  }
+}
