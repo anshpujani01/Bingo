@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b0e1a" />
+<title>Bingo Duel — Real-Time 2-Player Bingo</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="app-bg"></div>
+
+<header class="topbar">
+  <div class="brand">🎯 <span>BINGO DUEL</span></div>
+  <div class="topbar-right">
+    <span id="conn-dot" class="conn-dot"></span>
+    <span id="conn-label" class="conn-label"></span>
+    <button id="mute-btn" class="icon-btn" title="Mute/Unmute">🔊</button>
+  </div>
+</header>
+
+<main class="screens">
+
+  <!-- LOBBY -->
+  <section id="screen-lobby" class="screen active">
+    <div class="glass-card lobby-card">
+      <h1 class="game-title">🎯 BINGO DUEL</h1>
+      <p class="tagline">A strategic 2-player bingo showdown</p>
+
+      <div class="tabs">
+        <button id="tab-create" class="tab active">CREATE GAME</button>
+        <button id="tab-join" class="tab">JOIN GAME</button>
+      </div>
+
+      <div id="panel-create" class="tab-panel active">
+        <label for="create-name">Your Name</label>
+        <input id="create-name" type="text" maxlength="16" placeholder="Enter your name" autocomplete="off" />
+        <button id="btn-create" class="btn primary full">CREATE GAME</button>
+      </div>
+
+      <div id="panel-join" class="tab-panel">
+        <label for="join-name">Your Name</label>
+        <input id="join-name" type="text" maxlength="16" placeholder="Enter your name" autocomplete="off" />
+        <label for="join-code">Room Code</label>
+        <input id="join-code" type="text" maxlength="6" placeholder="e.g. A7K29" autocomplete="off" class="uppercase" />
+        <button id="btn-join" class="btn primary full">JOIN GAME</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- WAITING -->
+  <section id="screen-waiting" class="screen">
+    <div class="glass-card center-card">
+      <div class="spinner"></div>
+      <h2>Waiting for opponent…</h2>
+      <p class="muted">Share this room code with your friend</p>
+      <div class="room-code-display">
+        <span id="waiting-room-code">-----</span>
+        <button id="btn-copy-code" class="icon-btn" title="Copy code">📋</button>
+      </div>
+      <button id="btn-cancel-waiting" class="btn ghost">CANCEL</button>
+    </div>
+  </section>
+
+  <!-- COUNTDOWN -->
+  <section id="screen-countdown" class="screen">
+    <div class="countdown-wrap">
+      <div id="first-player-banner" class="first-player-banner"></div>
+      <div id="countdown-number" class="countdown-number">3</div>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="screen-game" class="screen">
+    <div class="game-header glass-card">
+      <div class="room-tag">🎮 ROOM: <span id="game-room-code"></span></div>
+      <button id="btn-exit-game" class="icon-btn" title="Exit room">🚪</button>
+    </div>
+
+    <div class="players-row glass-card">
+      <div class="player-box mine">
+        <span id="p1-dot" class="status-dot online"></span>
+        <span id="p1-name" class="player-name">You</span>
+        <span class="lines-chip">LINES <span id="p1-lines">0/5</span></span>
+      </div>
+      <div class="vs">VS</div>
+      <div class="player-box theirs">
+        <span id="p2-dot" class="status-dot"></span>
+        <span id="p2-name" class="player-name">Opponent</span>
+        <span class="lines-chip">LINES <span id="p2-lines">0/5</span></span>
+      </div>
+    </div>
+
+    <div id="turn-banner" class="turn-banner"></div>
+    <div id="last-number-banner" class="last-number-banner"></div>
+
+    <div class="board-section glass-card private-section">
+      <h3 class="board-title">YOUR BOARD 🔒</h3>
+      <p class="board-subtitle">Tap a number on your turn to call it — it marks both boards</p>
+      <div class="lines-progress-row">
+        <span>LINES COMPLETED</span>
+        <span id="lines-progress-text">0 / 5</span>
+      </div>
+      <div class="progress-bar-track"><div id="lines-progress-bar" class="progress-bar-fill"></div></div>
+      <div id="private-grid" class="grid grid-5"></div>
+    </div>
+  </section>
+
+  <!-- WINNER -->
+  <section id="screen-winner" class="screen">
+    <div class="glass-card winner-card">
+      <div id="winner-emoji" class="winner-emoji">🏆</div>
+      <h1 id="winner-title" class="winner-title">BINGO!</h1>
+      <p id="winner-sub" class="winner-sub"></p>
+      <p id="winner-stats" class="winner-stats"></p>
+      <h4 class="board-title small">Your Final Board</h4>
+      <div id="winner-board-grid" class="grid grid-5 small"></div>
+      <div class="winner-actions">
+        <button id="btn-play-again" class="btn primary full">🔄 PLAY AGAIN</button>
+        <button id="btn-exit-room" class="btn ghost full">🚪 EXIT ROOM</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div id="disconnect-banner" class="disconnect-banner">
+  <span id="disconnect-text"></span>
+  <button id="btn-return-home" class="btn small">RETURN TO HOME</button>
+</div>
+
+<div id="error-toast" class="error-toast"></div>
+<div id="toast-stack" class="toast-stack"></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
