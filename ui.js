@@ -96,6 +96,56 @@ export function renderLastNumber(num, byName, isMe) {
   void el.offsetWidth;
   el.classList.add('show');
 }
+export function renderRoomLeaderboard(me, opponent) {
+  const container =
+    document.getElementById('room-leaderboard');
+
+  if (!container) return;
+
+  const players = [
+    {
+      name: me.name,
+      wins: Number(me.wins || 0),
+      isMe: true
+    }
+  ];
+
+  if (opponent) {
+    players.push({
+      name: opponent.name,
+      wins: Number(opponent.wins || 0),
+      isMe: false
+    });
+  }
+
+  players.sort(
+    (a, b) => b.wins - a.wins
+  );
+
+  container.innerHTML = `
+    <div class="room-leaderboard-title">
+      🏆 ROOM WINS
+    </div>
+
+    ${players.map((p, index) => `
+      <div class="room-leaderboard-row">
+
+        <span class="leaderboard-rank">
+          ${index === 0 ? '🥇' : '🥈'}
+        </span>
+
+        <span class="leaderboard-name">
+          ${p.name}${p.isMe ? ' (You)' : ''}
+        </span>
+
+        <strong class="leaderboard-wins">
+          ${p.wins}
+        </strong>
+
+      </div>
+    `).join('')}
+  `;
+}
 
 /* --------------------------------- Your one board --------------------------------- */
 
@@ -241,3 +291,21 @@ export function setMuted(v) {
 }
 
 export function isMuted() { return muted; }
+
+/* -------------------------------- AI Mode --------------------------------- */
+
+export function showAIThinking(show) {
+  const el = $('#ai-thinking-banner');
+  if (show) {
+    el.style.display = 'block';
+  } else {
+    el.style.display = 'none';
+  }
+}
+
+export function renderAIGameHeader(playerName, aiDifficulty) {
+  $('#p1-name').textContent = playerName;
+  $('#p2-name').textContent = `AI (${aiDifficulty.charAt(0).toUpperCase() + aiDifficulty.slice(1)})`;
+  $('#p1-dot').className = 'status-dot online';
+  $('#p2-dot').className = 'status-dot online';
+}

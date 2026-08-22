@@ -1,3 +1,4 @@
+
 // firebase.js — single place that talks to the Firebase SDK.
 //
 // 1. Create a Firebase project at https://console.firebase.google.com
@@ -10,7 +11,7 @@
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-  getDatabase, ref, set, get, update, onValue, off, onDisconnect,
+  getDatabase, ref, push, set, get, update, onValue, off, onDisconnect,
   serverTimestamp, runTransaction, remove
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import {
@@ -18,13 +19,13 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBYe05TmBzh1-f3arisvhpSk5fG9xY8_4A",
-  authDomain: "velvettrim-6da3a.firebaseapp.com",
-  databaseURL: "https://velvettrim-6da3a-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "velvettrim-6da3a",
-  storageBucket: "velvettrim-6da3a.firebasestorage.app",
-  messagingSenderId: "357069133185",
-  appId: "1:357069133185:web:ed0068ef6454cc43744480",
+  apiKey: "AIzaSyByP3UjFIw5TACz0xIKdZjYpgK1cT00d3w",
+  authDomain: "bingo-duel-0118.firebaseapp.com",
+  databaseURL: "https://bingo-duel-0118-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "bingo-duel-0118",
+  storageBucket: "bingo-duel-0118.firebasestorage.app",
+  messagingSenderId: "82953327158",
+  appId: "1:82953327158:web:ed679f4f8547ed26923e97",
 };
 
 export const app = initializeApp(firebaseConfig);
@@ -32,7 +33,7 @@ export const db = getDatabase(app);
 export const auth = getAuth(app);
 
 export {
-  ref, set, get, update, onValue, off, onDisconnect,
+  ref, push, set, get, update, onValue, off, onDisconnect,
   serverTimestamp, runTransaction, remove,
   signInAnonymously, onAuthStateChanged
 };

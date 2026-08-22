@@ -14,6 +14,9 @@
 <header class="topbar">
   <div class="brand">🎯 <span>BINGO DUEL</span></div>
   <div class="topbar-right">
+    <button id="coin-chip" class="coin-chip" title="Your coins">
+      🪙 <span id="coin-balance">100</span>
+    </button>
     <span id="conn-dot" class="conn-dot"></span>
     <span id="conn-label" class="conn-label"></span>
     <button id="mute-btn" class="icon-btn" title="Mute/Unmute">🔊</button>
@@ -23,29 +26,158 @@
 <main class="screens">
 
   <!-- LOBBY -->
-  <section id="screen-lobby" class="screen active">
-    <div class="glass-card lobby-card">
-      <h1 class="game-title">🎯 BINGO DUEL</h1>
-      <p class="tagline">A strategic 2-player bingo showdown</p>
+<section id="screen-lobby" class="screen active">
+  <div class="glass-card lobby-card">
 
-      <div class="tabs">
-        <button id="tab-create" class="tab active">CREATE GAME</button>
-        <button id="tab-join" class="tab">JOIN GAME</button>
-      </div>
+    <h1 class="game-title">🎯 BINGO DUEL</h1>
+    <p class="tagline">A strategic 2-player bingo showdown</p>
 
-      <div id="panel-create" class="tab-panel active">
-        <label for="create-name">Your Name</label>
-        <input id="create-name" type="text" maxlength="16" placeholder="Enter your name" autocomplete="off" />
-        <button id="btn-create" class="btn primary full">CREATE GAME</button>
-      </div>
+    <div class="tabs">
+      <button id="tab-create" class="tab active">
+        CREATE GAME
+      </button>
 
-      <div id="panel-join" class="tab-panel">
-        <label for="join-name">Your Name</label>
-        <input id="join-name" type="text" maxlength="16" placeholder="Enter your name" autocomplete="off" />
-        <label for="join-code">Room Code</label>
-        <input id="join-code" type="text" maxlength="6" placeholder="e.g. A7K29" autocomplete="off" class="uppercase" />
-        <button id="btn-join" class="btn primary full">JOIN GAME</button>
+      <button id="tab-join" class="tab">
+        JOIN GAME
+      </button>
+      
+    </div>
+
+    <!-- CREATE -->
+    <div id="panel-create" class="tab-panel active">
+
+      <label for="create-name">Your Name</label>
+
+      <input
+        id="create-name"
+        type="text"
+        maxlength="16"
+        placeholder="Enter your name"
+        autocomplete="off"
+      />
+
+      <button
+        id="btn-create"
+        class="btn primary full"
+      >
+        CREATE GAME
+      </button>
+
+    </div>
+
+    <!-- JOIN -->
+    <div id="panel-join" class="tab-panel">
+
+      <label for="join-name">Your Name</label>
+
+      <input
+        id="join-name"
+        type="text"
+        maxlength="16"
+        placeholder="Enter your name"
+        autocomplete="off"
+      />
+
+      <label for="join-code">Room Code</label>
+
+      <input
+        id="join-code"
+        type="text"
+        maxlength="6"
+        placeholder="e.g. A7K29"
+        autocomplete="off"
+        class="uppercase"
+      />
+
+      <button
+        id="btn-join"
+        class="btn primary full"
+      >
+        JOIN GAME
+      </button>
+
+    </div>
+
+<!-- FRIEND GAME STAKE SELECTOR -->
+<div id="stake-selector" style="
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--glass-border);
+">
+  <p style="
+    color: var(--text-mid);
+    font-size: 12px;
+    margin: 0 0 12px;
+  ">
+    💰 Stake amount (Friend games only)
+  </p>
+  <div id="stake-options" style="
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  ">
+    <button class="stake-chip" data-stake="0">Free</button>
+    <button class="stake-chip" data-stake="10">10 🪙</button>
+    <button class="stake-chip" data-stake="20">20 🪙</button>
+    <button class="stake-chip" data-stake="50">50 🪙</button>
+    <button class="stake-chip" data-stake="100">100 🪙</button>
+  </div>
+  <p style="
+    color: var(--text-lo);
+    font-size: 11px;
+    margin: 0;
+    text-align: center;
+  ">
+    Selected: <strong id="selected-stake">FREE</strong>
+  </p>
+</div>
+
+<!-- AI -->
+<div style="
+  margin-top:24px;
+  padding-top:20px;
+  border-top:1px solid var(--glass-border);
+  text-align:center;
+">
+
+  <p style="
+    color:var(--text-mid);
+    font-size:12px;
+    margin:0 0 12px;
+  ">
+    Want to play offline?
+  </p>
+
+  <button
+    id="btn-play-ai"
+    class="btn primary full"
+  >
+    🤖 PLAY WITH AI
+  </button>
+
+</div>
+</section>
+  <!-- AI DIFFICULTY SELECTION -->
+  <section id="screen-ai-difficulty" class="screen">
+    <div class="glass-card center-card">
+      <h2>Choose Difficulty</h2>
+      <p class="muted">Pick your opponent strength</p>
+      <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 20px;">
+        <button id="btn-ai-easy" class="btn primary full" style="text-align: left; display: flex; align-items: center; gap: 10px;">
+          <span style="font-size: 20px;">🟢</span>
+          <span><b>EASY</b> — Random moves</span>
+        </button>
+        <button id="btn-ai-medium" class="btn primary full" style="text-align: left; display: flex; align-items: center; gap: 10px;">
+          <span style="font-size: 20px;">🟡</span>
+          <span><b>MEDIUM</b> — Smart strategy</span>
+        </button>
+        <button id="btn-ai-hard" class="btn primary full" style="text-align: left; display: flex; align-items: center; gap: 10px;">
+          <span style="font-size: 20px;">🔥</span>
+          <span><b>HARD</b> — Advanced AI</span>
+        </button>
       </div>
+      <button id="btn-ai-cancel" class="btn ghost full" style="margin-top: 16px;">← BACK</button>
     </div>
   </section>
 
@@ -75,6 +207,8 @@
   <section id="screen-game" class="screen">
     <div class="game-header glass-card">
       <div class="room-tag">🎮 ROOM: <span id="game-room-code"></span></div>
+      <span id="stake-badge" class="stake-badge" style="display:none;"></span>
+            <button id="btn-skins" class="icon-btn" title="Change skin">🎨</button>
       <button id="btn-exit-game" class="icon-btn" title="Exit room">🚪</button>
     </div>
 
@@ -91,7 +225,15 @@
         <span class="lines-chip">LINES <span id="p2-lines">0/5</span></span>
       </div>
     </div>
+    <div id="room-leaderboard" class="room-leaderboard">
+  <div class="room-leaderboard-title">
+    🏆 ROOM WINS
+  </div>
+</div>
 
+    <div id="ai-thinking-banner" class="ai-thinking-banner" style="display: none;">
+      <span class="thinking-dots">🤖 AI is thinking<span class="dot">.</span><span class="dot">.</span><span class="dot">.</span></span>
+    </div>
     <div id="turn-banner" class="turn-banner"></div>
     <div id="last-number-banner" class="last-number-banner"></div>
 
@@ -122,8 +264,153 @@
       </div>
     </div>
   </section>
+<!-- FRIEND CHAT -->
+<div id="friend-chat" class="friend-chat" style="display:none;">
 
+  <button id="chat-toggle" class="chat-toggle">
+    💬 Chat
+  </button>
+
+  <div id="chat-panel" class="chat-panel" style="display:none;">
+
+    <div class="chat-header">
+      <span>💬 Game Chat</span>
+      <button id="chat-close">✕</button>
+    </div>
+
+    <div id="chat-messages" class="chat-messages"></div>
+
+    <div class="chat-input-area">
+      <input
+        id="chat-input"
+        type="text"
+        maxlength="200"
+        placeholder="Type a message..."
+        autocomplete="off"
+      />
+
+      <button id="chat-send">
+        Send
+      </button>
+    </div>
+
+  </div>
+
+</div>
 </main>
+<!-- SKIN SELECTOR MODAL -->
+<div class="skin-modal-wrapper" id="modal-skins">
+  <div class="skin-modal-backdrop"></div>
+  <div class="skin-modal">
+    <div class="skin-modal-header">
+      <div class="skin-modal-title">🎨 Board Skins</div>
+      <button class="skin-modal-close" aria-label="Close skins">✕</button>
+    </div>
+    <div class="skin-grid">
+      <!-- CLASSIC -->
+      <button class="skin-card active" data-skin="classic">
+        <div class="skin-card-emoji">✨</div>
+        <div class="skin-card-name">Classic</div>
+        <div class="skin-card-desc">Premium Design</div>
+        <div class="skin-card-rarity free">FREE</div>
+      </button>
+      <!-- NEON -->
+      <button class="skin-card" data-skin="neon">
+        <div class="skin-card-emoji">⚡</div>
+        <div class="skin-card-name">Neon Cyber</div>
+        <div class="skin-card-desc">Futuristic</div>
+        <div class="skin-card-rarity rare">RARE</div>
+      </button>
+      <!-- FIRE -->
+      <button class="skin-card" data-skin="fire">
+        <div class="skin-card-emoji">🔥</div>
+        <div class="skin-card-name">Fire</div>
+        <div class="skin-card-desc">Blazing</div>
+        <div class="skin-card-rarity epic">EPIC</div>
+      </button>
+      <!-- GOLD -->
+      <button class="skin-card" data-skin="gold">
+        <div class="skin-card-emoji">👑</div>
+        <div class="skin-card-name">Gold</div>
+        <div class="skin-card-desc">Luxury</div>
+        <div class="skin-card-rarity legendary">LEGENDARY</div>
+      </button>
+      <!-- ICE -->
+      <button class="skin-card" data-skin="ice">
+        <div class="skin-card-emoji">❄️</div>
+        <div class="skin-card-name">Ice</div>
+        <div class="skin-card-desc">Frozen</div>
+        <div class="skin-card-rarity epic">EPIC</div>
+      </button>
+      <!-- DIAMOND -->
+      <button class="skin-card" data-skin="diamond">
+        <div class="skin-card-emoji">💎</div>
+        <div class="skin-card-name">Diamond</div>
+        <div class="skin-card-desc">Supreme</div>
+        <div class="skin-card-rarity mythic">MYTHIC</div>
+      </button>
+      <!-- GALAXY -->
+      <button class="skin-card" data-skin="galaxy">
+        <div class="skin-card-emoji">🌌</div>
+        <div class="skin-card-name">Galaxy</div>
+        <div class="skin-card-desc">Cosmic</div>
+        <div class="skin-card-rarity legendary">LEGENDARY</div>
+      </button>
+      <!-- MATRIX -->
+      <button class="skin-card" data-skin="matrix">
+        <div class="skin-card-emoji">🟢</div>
+        <div class="skin-card-name">Matrix</div>
+        <div class="skin-card-desc">Digital</div>
+        <div class="skin-card-rarity epic">EPIC</div>
+      </button>
+    </div>
+  </div>
+</div>
+<!-- COIN MODAL -->
+<div id="modal-coins" class="coin-modal">
+  <div class="coin-modal-backdrop"></div>
+
+  <div class="coin-panel">
+    <button id="coins-modal-close">✕</button>
+
+    <h2>🪙 Your Coins</h2>
+
+    <div class="coin-big">
+      🪙 <span id="coin-panel-balance">0</span>
+    </div>
+
+    <button id="btn-daily-reward" class="btn primary full">
+      🎁 Daily Reward
+      <span id="daily-reward-sub" class="coin-btn-sub">+10 coins</span>
+    </button>
+
+    <button id="btn-watch-ad" class="btn primary full">
+      📺 Watch Ad
+      <span id="ad-reward-sub" class="coin-btn-sub">+10 coins</span>
+    </button>
+
+    <div class="coin-stats-section">
+      <h3>📊 Stats</h3>
+      <div id="coin-stats-grid" class="coin-stats-grid"></div>
+    </div>
+
+    <div class="coin-history">
+      <h3>📜 Coin History</h3>
+      <div id="coin-history-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- REWARDED AD MODAL -->
+<div id="modal-rewarded-ad" class="coin-modal">
+  <div class="coin-modal-backdrop"></div>
+  <div class="coin-panel ad-panel">
+    <div id="ad-modal-label" class="ad-modal-label">▶️ Playing ad…</div>
+    <div class="ad-progress-track"><div id="ad-progress-fill" class="ad-progress-fill"></div></div>
+    <button id="btn-ad-claim" class="btn primary full" disabled>WATCHING…</button>
+    <button id="btn-ad-close" class="btn ghost full">CLOSE</button>
+  </div>
+</div>
 
 <div id="disconnect-banner" class="disconnect-banner">
   <span id="disconnect-text"></span>

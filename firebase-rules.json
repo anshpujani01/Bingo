@@ -3,9 +3,55 @@
     ".read": false,
     ".write": false,
 
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !data.exists()",
+        ".validate": "newData.hasChildren(['email', 'username', 'createdAt'])",
+        "email": { ".validate": "newData.isString()" },
+        "username": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20" },
+        "createdAt": { ".validate": true },
+        "gamesPlayed": { ".validate": "newData.isNumber()" },
+        "wins": { ".validate": "newData.isNumber()" },
+        "losses": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "friends": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$friendUid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isBoolean()"
+        }
+      }
+    },
+
+    "friendRequests": {
+      "$recipientUid": {
+        ".read": "auth != null && auth.uid === $recipientUid",
+        "$senderUid": {
+          ".write": "auth != null && auth.uid === $senderUid && !data.exists()",
+          ".validate": "newData.isNumber()"
+        }
+      }
+    },
+
+    "leaderboard": {
+      "$uid": {
+        ".read": true,
+        ".write": "auth != null && (auth.uid === $uid || root.child('rooms').child(query.limitToFirst(1)).child('hostUid').val() === auth.uid)",
+        ".validate": "newData.hasChildren(['username', 'wins'])",
+        "username": { ".validate": "newData.isString()" },
+        "wins": { ".validate": "newData.isNumber()" },
+        "gamesPlayed": { ".validate": "newData.isNumber()" },
+        "updated": { ".validate": true }
+      }
+    },
+
     "rooms": {
       "$roomCode": {
-
         ".write": "auth != null && !data.exists() && newData.child('hostUid').val() === auth.uid",
         ".read": "auth != null && data.child('players').hasChild(auth.uid)",
 
@@ -44,16 +90,29 @@
 
         "calledNumbers": {
           "$num": {
-            "//": "ONE shared list — the ONLY marking source for both players' private boards. Whoever currently holds the turn may add a number tapped on THEIR OWN board. !data.exists() enforces global uniqueness: once a number is called by either player, it can never be called again by anyone.",
             ".write": "auth != null && root.child('rooms').child($roomCode).child('status').val() === 'playing' && root.child('rooms').child($roomCode).child('turn').val() === auth.uid && !data.exists()",
             ".validate": "newData.val() === true && $num >= 1 && $num <= 25"
           },
           ".write": "auth != null && root.child('rooms').child($roomCode).child('hostUid').val() === auth.uid && root.child('rooms').child($roomCode).child('status').val() !== 'playing'"
         },
 
+        "chat": {
+          "$messageId": {
+            ".write": "auth != null && !data.exists() && root.child('rooms').child($roomCode).child('players').hasChild(auth.uid) && newData.child('uid').val() === auth.uid",
+            ".validate": "newData.hasChildren(['uid', 'name', 'text', 'timestamp'])",
+            "uid": { ".validate": "newData.isString() && newData.val() === auth.uid" },
+            "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20" },
+            "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200" },
+            "timestamp": { ".validate": true }
+          }
+        },
+
+        "voice": {
+          ".write": "auth != null && root.child('rooms').child($roomCode).child('players').hasChild(auth.uid)"
+        },
+
         "players": {
           "$uid": {
-
             ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('rooms').child($roomCode).child('status').val() === 'waiting' && root.child('rooms').child($roomCode).child('players').numChildren() < 2",
 
             "name": {
