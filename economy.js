@@ -27,7 +27,7 @@
 // Every balance mutation also writes a `coinHistory/{uid}/{id}` entry
 // (reason, amount, timestamp, matchId, balanceAfter) for a full audit trail.
 //
-// Integration points used by app.js / game.js:
+// Integration points used by app.js / game.js / skin.js:
 //   Economy.init(uid)                                — call once after auth
 //   Economy.getBalance() / Economy.newMatchId()
 //   Economy.getSelectedStake() / Economy.canAffordStake(stake)
@@ -36,9 +36,12 @@
 //   Economy.deductStake(roomCode, round, stake)
 //   Economy.recordFriendResult({ won, roomCode, round, stake })
 //   Economy.renderStakeBadge(stake)
+//   Economy.getSkinPrice(name) / Economy.isSkinOwned(name)
+//   Economy.subscribeOwnedSkins(cb) / Economy.purchaseSkin(name)
 //
-// Skins stay free for now. See SKIN_PRICES / purchaseSkin() below for the
-// ready-made extension point — skin.js itself is untouched.
+// SKIN_PRICES is the single source of truth for what each skin costs —
+// skin.js never hardcodes a price, it reads this map plus isSkinOwned()/
+// purchaseSkin() to decide what to render and what to charge.
 
 import { db, ref, get, set, push, onValue, off, runTransaction } from './firebase.js';
 import { toast, showError } from './ui.js';
@@ -50,7 +53,7 @@ import { toast, showError } from './ui.js';
 const STARTING_BALANCE = 100;
 
 const AI_BASE_REWARD = { easy: 0, medium: 2, hard: 5 };
-const STREAK_BONUS = { 2: 1, 3: 2, 5: 5, 10: 10 }; // awarded once when streak hits exactly this value
+const STREAK_BONUS = { 2: 1, 3: 2, 4: 3, 5: 5, 10: 10 }; // awarded once when streak hits exactly this value
 
 const DAILY_REWARD = 10;
 const DAILY_MS = 24 * 60 * 60 * 1000;
@@ -61,11 +64,18 @@ const AD_WATCH_MS = 5000; // simulated ad duration
 
 export const STAKE_OPTIONS = [0, 10, 20, 50, 100];
 
-// Skins are free today. Prices live here so monetizing later is a one-line
-// change — nothing in skin.js needs to move.
+// Prices tiered roughly by rarity. classic stays free; everything else is
+// locked until purchased. skin.js reads this map to render lock/price state
+// — it never hardcodes a price itself.
 export const SKIN_PRICES = {
-  classic: 0, neon: 0, fire: 0, gold: 0,
-  ice: 0, diamond: 0, galaxy: 0, matrix: 0,
+  classic: 0,
+  neon: 100,
+  fire: 200,
+  ice: 200,
+  matrix: 999,
+  gold: 500,
+  galaxy: 200,
+  diamond: 300,
 };
 
 /* ------------------------------------------------------------------ */
@@ -84,9 +94,12 @@ let currentData = {
   stats: defaultStats(),
 };
 let historyEntries = [];
+let ownedSkins = {};
+const ownedSkinsListeners = new Set();
 
 let unsubEconomy = null;
 let unsubHistory = null;
+let unsubOwnedSkins = null;
 let adWatchTimer = null;
 let adCompleted = false;
 
@@ -171,6 +184,7 @@ export async function init(uid) {
   }
 
   await ensureAccount(uid);
+  await healOrphanedSkinPurchases(uid);
   subscribe(uid);
 }
 
@@ -193,6 +207,7 @@ async function ensureAccount(uid) {
 function subscribe(uid) {
   if (unsubEconomy) { unsubEconomy(); unsubEconomy = null; }
   if (unsubHistory) { unsubHistory(); unsubHistory = null; }
+  if (unsubOwnedSkins) { unsubOwnedSkins(); unsubOwnedSkins = null; }
 
   const econRef = ref(db, `economy/${uid}`);
   const econListener = onValue(econRef, (snap) => {
@@ -221,6 +236,13 @@ function subscribe(uid) {
     renderHistoryList();
   });
   unsubHistory = () => off(histRef, 'value', histListener);
+
+  const ownedRef = ref(db, `economy/${uid}/ownedSkins`);
+  const ownedListener = onValue(ownedRef, (snap) => {
+    ownedSkins = snap.val() || {};
+    ownedSkinsListeners.forEach((cb) => cb(getOwnedSkinNames()));
+  });
+  unsubOwnedSkins = () => off(ownedRef, 'value', ownedListener);
 }
 
 export function getBalance() {
@@ -446,29 +468,106 @@ export function isSkinUnlocked(skinName) {
   return (SKIN_PRICES[skinName] || 0) === 0;
 }
 
-// Not wired to any UI yet since every skin is currently free. When a skin
-// gets a price later: check isSkinUnlocked() before applySkin() in skin.js,
-// and call this to charge for it — it already uses the same safe
-// claim + transaction pattern as everything else here.
+export function getSkinPrice(skinName) {
+  return Number(SKIN_PRICES[skinName]) || 0;
+}
+
+function getOwnedSkinNames() {
+  return Object.keys(ownedSkins).filter((k) => ownedSkins[k]);
+}
+
+// True if the skin is free OR the current user has already purchased it.
+export function isSkinOwned(skinName) {
+  return isSkinUnlocked(skinName) || !!ownedSkins[skinName];
+}
+
+// Fires immediately with the current list, then again on every change.
+// Returns an unsubscribe function.
+export function subscribeOwnedSkins(cb) {
+  ownedSkinsListeners.add(cb);
+  cb(getOwnedSkinNames());
+  return () => ownedSkinsListeners.delete(cb);
+}
+
+// Deducts coins and unlocks a skin, permanently, for the current uid.
+// Safe to call more than once — a skin that's already owned (or free)
+// short-circuits without charging again.
+//
+// This is ONE atomic transaction on the whole economy/{uid} node (same
+// pattern as grantAdReward): it checks ownership + affordability and
+// applies the balance deduction + ownership flag together. There is no
+// intermediate state where coins are taken but the skin isn't granted
+// (an earlier version split this into a claim + separate writes, which
+// could get stuck half-done if the ownership write was rejected — fixed).
 export async function purchaseSkin(skinName) {
-  const price = Number(SKIN_PRICES[skinName]);
-  if (!Number.isFinite(price)) return { ok: false, message: 'Invalid skin.' };
-  if (price === 0) return { ok: true, free: true };
+  const price = getSkinPrice(skinName);
+  if (isSkinUnlocked(skinName)) return { ok: true, free: true };
 
   const uid = currentUid;
   if (!uid) return { ok: false, message: 'Not signed in yet.' };
+  if (ownedSkins[skinName]) return { ok: true, alreadyOwned: true };
 
-  const claimId = `skin_${skinName}`;
-  const claimed = await claimOnce(uid, claimId, `Unlocked ${skinName} skin`);
-  if (!claimed) return { ok: true, alreadyOwned: true };
+  let outcome = null;
+  const econRef = ref(db, `economy/${uid}`);
+  const tx = await runTransaction(econRef, (data) => {
+    data = data || { balance: 0 };
+    data.ownedSkins = data.ownedSkins || {};
+    if (data.ownedSkins[skinName]) {
+      outcome = 'alreadyOwned';
+      return data; // no-op, commit unchanged
+    }
+    const bal = Number(data.balance || 0);
+    if (bal < price) {
+      outcome = 'insufficient';
+      return; // abort — never charge for a skin that can't be afforded
+    }
+    data.balance = bal - price;
+    data.ownedSkins[skinName] = true;
+    outcome = 'purchased';
+    return data;
+  });
 
-  const tx = await applyDelta(uid, -price);
-  if (!tx.committed) return { ok: false, message: 'Not enough coins for this skin.' };
-  const newBalance = tx.snapshot.val();
+if (outcome === 'insufficient' || !tx.committed) {
+    return { ok: false, message: `Not enough coins — ${skinName} costs ${price} coins.` };
+  }
+  if (outcome === 'alreadyOwned') {
+    return { ok: true, alreadyOwned: true };
+  }
+
+  const newBalance = tx.snapshot.val().balance;
   await writeHistory(uid, `Unlocked ${skinName} skin`, -price, null, newBalance);
   await updateStats(uid, (stats) => { stats.totalSpent = (stats.totalSpent || 0) + price; return stats; });
   showCoinFloat(-price);
+  toast(`🎨 ${skinName[0].toUpperCase()}${skinName.slice(1)} skin unlocked!`, 'select');
   return { ok: true };
+}
+
+// One-time repair: an earlier version of purchaseSkin() could charge coins
+// for a skin and then fail to persist ownership, leaving the player having
+// paid for a skin they never received. This detects that exact orphaned
+// state (a "skin unlocked" charge in coin history with no matching
+// ownership) and grants the skin — no re-charge, since they already paid.
+async function healOrphanedSkinPurchases(uid) {
+  try {
+    const [histSnap, econSnap] = await Promise.all([
+      get(ref(db, `coinHistory/${uid}`)),
+      get(ref(db, `economy/${uid}/ownedSkins`)),
+    ]);
+    const history = histSnap.val() || {};
+    const owned = econSnap.val() || {};
+    const paidFor = new Set();
+    Object.values(history).forEach((entry) => {
+      const match = /^Unlocked (\w+) skin$/.exec(entry?.reason || '');
+      if (match && entry.amount < 0 && SKIN_PRICES[match[1]] > 0) paidFor.add(match[1]);
+    });
+    for (const skinName of paidFor) {
+      if (!owned[skinName]) {
+        await set(ref(db, `economy/${uid}/ownedSkins/${skinName}`), true);
+      }
+    }
+  } catch (e) {
+    console.warn('Skin ownership repair check failed:', e);
+  }
 }
 
 /* ==================================================================== */
@@ -511,7 +610,7 @@ function wireUIEvents() {
     });
   });
 
-updateStakeUI();
+  updateStakeUI();
   setInterval(updateDailyRewardLabel, 30000);
 }
 
