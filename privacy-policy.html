@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bingo Duel - Privacy Policy</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 40px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header-meta {
+            font-size: 0.95em;
+            opacity: 0.9;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+        .back-home-btn-float {
+    position: fixed;
+    bottom: 30px;
+    left: 30px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 26px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    text-decoration: none;
+    border-radius: 50px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 6px 25px rgba(102, 126, 234, 0.5);
+    z-index: 1000;
+}
+
+.back-home-btn-float:hover {
+    transform: translateX(-5px) translateY(-3px);
+    box-shadow: 0 10px 35px rgba(102, 126, 234, 0.7);
+}
+
+        .content {
+            padding: 50px 40px;
+        }
+
+        .intro-text {
+            background: #f0f4ff;
+            padding: 25px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 40px;
+            border-radius: 5px;
+            font-style: italic;
+            color: #555;
+        }
+
+        .section {
+            margin-bottom: 35px;
+        }
+
+        .section h2 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f4ff;
+            font-weight: 700;
+        }
+
+        .section h3 {
+            color: #764ba2;
+            font-size: 1.15em;
+            margin-top: 20px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .section p {
+            margin-bottom: 15px;
+            text-align: justify;
+            color: #555;
+        }
+
+        .section ul {
+            margin-left: 25px;
+            margin-bottom: 15px;
+        }
+
+        .section li {
+            margin-bottom: 10px;
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .contact-box {
+            background: #f8f9ff;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #764ba2;
+        }
+
+        .contact-box strong {
+            color: #667eea;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .contact-box a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .contact-box a:hover {
+            text-decoration: underline;
+            color: #764ba2;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #ffc107;
+            color: #856404;
+            font-size: 0.95em;
+        }
+
+        .important {
+            background: #f8d7da;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #dc3545;
+            color: #721c24;
+            font-size: 0.95em;
+        }
+
+        .developer-info {
+            background: #e7f3ff;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 25px 0;
+            border-left: 4px solid #0066cc;
+        }
+
+        .developer-info p {
+            margin-bottom: 10px;
+            color: #004a99;
+            font-weight: 500;
+        }
+
+        .key-feature {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .key-feature::before {
+            content: "✓";
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.3em;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        footer {
+            background: #f8f9fa;
+            padding: 30px 40px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #eee;
+            font-size: 0.9em;
+        }
+
+        footer p {
+            margin-bottom: 10px;
+        }
+
+        .last-updated {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 40px 20px;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .content {
+                padding: 30px 20px;
+            }
+
+            .section h2 {
+                font-size: 1.3em;
+            }
+
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                border-radius: 5px;
+            }
+        }
+
+        .toc {
+            background: #f0f4ff;
+            padding: 30px;
+            border-radius: 8px;
+            margin: 30px 0;
+        }
+
+        .toc h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+
+        .toc ul {
+            list-style: none;
+            columns: 1;
+        }
+
+        .toc li {
+            margin-bottom: 12px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .toc li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .toc a {
+            color: #667eea;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .toc a:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎲 Bingo Duel</h1>
+            <p class="header-meta">Privacy Policy</p>
+            <p class="header-meta" style="font-size: 0.9em; margin-top: 10px;">Last Updated: August 26, 2026</p>
+        </header>
+
+        <div class="content">
+            <div class="intro-text">
+                <strong>Privacy Policy</strong><br>
+                This Privacy Policy explains how Bingo Duel ("Bingo Duel", "we", "us", or "our") collects, uses, stores, and protects information when you use our mobile game and related services.
+                <br><br>
+                By downloading, accessing, or using Bingo Duel, you acknowledge that you have read and understood this Privacy Policy.
+            </div>
+
+            <!-- Section 1: Developer Information -->
+            <div class="section" id="section1">
+                <h2>1. Developer Information</h2>
+                <div class="developer-info">
+                    <p><strong>App Name:</strong> Bingo Duel</p>
+                    <p><strong>Developer / Publisher:</strong> Rising Studio</p>
+                    <p><strong>Package Name:</strong> com.risingstudio.bingoduel</p>
+                </div>
+                <p>For privacy-related questions, account deletion requests, or other concerns, please contact:</p>
+                <div class="contact-box">
+                    <strong>Email:</strong> <a href="mailto:support@risingstudio.com">anshpujani@gmail.com</a>
+                </div>
+            </div>
+
+            <!-- Section 2: Information We Collect -->
+            <div class="section" id="section2">
+                <h2>2. Information We Collect</h2>
+                <p>Depending on how you use Bingo Duel, we may collect or process the following information.</p>
+
+                <h3>A. Account and Authentication Information</h3>
+                <p>Bingo Duel may use Firebase Authentication to create and authenticate player accounts. Depending on the authentication method enabled in the app, this may include:</p>
+                <ul>
+                    <li>Firebase user ID (UID)</li>
+                    <li>Authentication information provided through the selected sign-in method</li>
+                    <li>Account creation information</li>
+                    <li>Authentication status</li>
+                </ul>
+                <p>If the game uses anonymous authentication, an anonymous Firebase user ID may be generated for your game session/account. <strong>We do not intentionally collect passwords through Bingo Duel.</strong></p>
+
+                <h3>B. Game Information</h3>
+                <p>When you play Bingo Duel, we may store information necessary to operate the game, including:</p>
+                <ul>
+                    <li>Player UID</li>
+                    <li>Game results</li>
+                    <li>Wins and losses</li>
+                    <li>Match history</li>
+                    <li>Streak information</li>
+                    <li>Room IDs</li>
+                    <li>Multiplayer game information</li>
+                    <li>Game settings and preferences</li>
+                    <li>Selected skin</li>
+                    <li>Owned skins</li>
+                    <li>Virtual coin balance</li>
+                    <li>Rewards and reward history</li>
+                    <li>Leaderboard information</li>
+                </ul>
+                <p>This information is used to provide multiplayer functionality, maintain game progress, prevent abuse, and operate the game's features.</p>
+
+                <h3>C. Virtual Coins and In-Game Items</h3>
+                <p>Bingo Duel may provide virtual coins, skins, rewards, and other virtual items. These virtual items:</p>
+                <ul>
+                    <li>Have no real-world monetary value</li>
+                    <li>Cannot be exchanged for real money</li>
+                    <li>Are used only within Bingo Duel</li>
+                    <li>May be recorded in our database to maintain game functionality</li>
+                </ul>
+                <p>We may record transactions involving virtual coins, such as rewards, game results, or administrative adjustments.</p>
+
+                <h3>D. Multiplayer Rooms</h3>
+                <p>When you participate in a multiplayer match, information required to operate the match may be stored, including:</p>
+                <ul>
+                    <li>Room ID</li>
+                    <li>Player identifiers</li>
+                    <li>Game state</li>
+                    <li>Selected numbers/game actions</li>
+                    <li>Match status</li>
+                    <li>Match result</li>
+                </ul>
+                <p>This information is necessary to allow multiplayer gameplay to function correctly.</p>
+
+                <h3>E. Chat Information</h3>
+                <p>If Bingo Duel provides an in-game chat feature, messages that you send through the chat may be transmitted to and stored in our backend services so that they can be delivered to other players in the relevant game or room.</p>
+                <div class="highlight">
+                    <strong>Important:</strong> Please do not send passwords, financial information, personal addresses, telephone numbers, or other sensitive personal information through the game's chat.
+                </div>
+                <p>We may remove or restrict content that violates our rules or is necessary to protect the service and its users.</p>
+
+                <h3>F. Device and Technical Information</h3>
+                <p>Bingo Duel and third-party services used by the app may process certain technical information required to provide, secure, diagnose, and improve the service. Depending on the Firebase and advertising/analytics SDKs enabled in the version of the app you use, this may include information such as:</p>
+                <ul>
+                    <li>App/device information</li>
+                    <li>Operating system information</li>
+                    <li>App version</li>
+                    <li>Diagnostic information</li>
+                    <li>Crash information</li>
+                    <li>Performance information</li>
+                    <li>Network or connectivity information</li>
+                    <li>Approximate technical identifiers used by integrated services</li>
+                </ul>
+                <p>The exact information processed may vary depending on the SDKs and configuration included in a particular version of Bingo Duel.</p>
+            </div>
+
+            <!-- Section 3: Advertising -->
+            <div class="section" id="section3">
+                <h2>3. Advertising</h2>
+                <p>Bingo Duel may display advertisements, including rewarded advertisements.</p>
+                <p>If advertising services such as Google AdMob are integrated into the app, the relevant advertising provider may collect or process information according to its own privacy practices and applicable settings.</p>
+                <p>Advertisements may be used to support the operation of Bingo Duel. Rewarded advertisements may provide optional in-game rewards when a user chooses to watch an eligible advertisement.</p>
+                <p>We do not represent that every version of Bingo Duel will contain advertisements. If advertising functionality is introduced, removed, or changed, this Privacy Policy and the applicable Google Play Data Safety information may be updated.</p>
+            </div>
+
+            <!-- Section 4: How We Use Information -->
+            <div class="section" id="section4">
+                <h2>4. How We Use Information</h2>
+                <p>We may use collected information to:</p>
+                <ul>
+                    <li>Provide and operate Bingo Duel</li>
+                    <li>Authenticate players</li>
+                    <li>Create and manage multiplayer rooms</li>
+                    <li>Synchronize game states</li>
+                    <li>Maintain player progress</li>
+                    <li>Maintain coins, rewards, skins, and other game data</li>
+                    <li>Display leaderboards</li>
+                    <li>Provide chat functionality</li>
+                    <li>Prevent cheating, fraud, abuse, and unauthorized access</li>
+                    <li>Investigate technical problems</li>
+                    <li>Diagnose crashes and performance problems</li>
+                    <li>Maintain and improve the game</li>
+                    <li>Provide customer support</li>
+                    <li>Maintain the security and reliability of our services</li>
+                    <li>Comply with applicable legal obligations</li>
+                </ul>
+                <p>We do not use personal information for purposes that are incompatible with those described in this Privacy Policy unless required or permitted by applicable law.</p>
+            </div>
+
+            <!-- Section 5: Firebase and Third-Party Service Providers -->
+            <div class="section" id="section5">
+                <h2>5. Firebase and Third-Party Service Providers</h2>
+                <p>Bingo Duel may use third-party services to operate its features. These services may include Google's Firebase services, such as:</p>
+                <ul>
+                    <li>Firebase Authentication</li>
+                    <li>Firebase Realtime Database</li>
+                    <li>Firebase Hosting or related Firebase services</li>
+                    <li>Other Firebase services that may be added in future versions</li>
+                </ul>
+                <p>Firebase may process information on our behalf as part of providing these services. Firebase's data handling is subject to Google's applicable terms and privacy documentation.</p>
+                <p>For information about Firebase privacy practices, please refer to Google's Firebase privacy resources.</p>
+                <p>We may also use third-party advertising, analytics, crash-reporting, or other service providers if these services are included in a particular version of Bingo Duel. Third-party providers may process information according to their own privacy policies and applicable agreements.</p>
+            </div>
+
+            <!-- Section 6: Sharing of Information -->
+            <div class="section" id="section6">
+                <h2>6. Sharing of Information</h2>
+                <p><strong>We do not sell your personal information.</strong></p>
+                <p>Information may be processed or shared with service providers when necessary to operate Bingo Duel. For example, information may be processed by:</p>
+                <ul>
+                    <li>Firebase/Google services used to provide authentication and backend functionality</li>
+                    <li>Advertising providers, if advertisements are enabled</li>
+                    <li>Analytics or crash-reporting providers, if enabled</li>
+                    <li>Service providers that help us operate, secure, or maintain the game</li>
+                </ul>
+                <p>We may also disclose information where required by applicable law, legal process, court order, or governmental request.</p>
+                <p>We may disclose information when reasonably necessary to:</p>
+                <ul>
+                    <li>Protect users</li>
+                    <li>Protect our services</li>
+                    <li>Detect or prevent fraud, cheating, or abuse</li>
+                    <li>Investigate security incidents</li>
+                    <li>Enforce our terms or rules</li>
+                    <li>Protect legal rights or safety</li>
+                </ul>
+            </div>
+
+            <!-- Section 7: Data Security -->
+            <div class="section" id="section7">
+                <h2>7. Data Security</h2>
+                <p>We take reasonable technical and organizational measures to protect information processed through Bingo Duel.</p>
+                <p>Our services may use Firebase infrastructure and encrypted network connections for data transmission.</p>
+                <p>However, no internet service, electronic storage system, or method of transmission can be guaranteed to be completely secure. You should therefore avoid submitting sensitive personal information through the game's chat or other user-generated features.</p>
+            </div>
+
+            <!-- Section 8: Data Retention -->
+            <div class="section" id="section8">
+                <h2>8. Data Retention</h2>
+                <p>We retain information only for as long as reasonably necessary to:</p>
+                <ul>
+                    <li>Provide the game's functionality</li>
+                    <li>Maintain player accounts and progress</li>
+                    <li>Maintain multiplayer and game records</li>
+                    <li>Provide support</li>
+                    <li>Prevent fraud, cheating, and abuse</li>
+                    <li>Resolve disputes</li>
+                    <li>Meet legal or regulatory obligations</li>
+                </ul>
+                <p>Retention periods may vary depending on the type of information and the purpose for which it is processed. When information is no longer required, we may delete it, anonymize it, or otherwise dispose of it in accordance with applicable requirements.</p>
+            </div>
+
+            <!-- Section 9: Account and Data Deletion -->
+            <div class="section" id="section9">
+                <h2>9. Account and Data Deletion</h2>
+                <p>You may request deletion of your Bingo Duel account and associated personal data by contacting us at:</p>
+                <div class="contact-box">
+                    <strong>Email:</strong> <a href="mailto:support@risingstudio.com">anshpujani@gmail.com</a>
+                </div>
+                <p>Your request should include enough information for us to identify the relevant account, such as the Firebase UID where reasonably available.</p>
+                <p>After verifying the request, we will process the deletion request in accordance with applicable law and our legitimate security requirements.</p>
+                <p>Some information may need to be retained where required by law, necessary to prevent fraud or abuse, or necessary for legitimate legal or security purposes. If we retain information for such reasons, it will be limited to what is reasonably necessary for that purpose.</p>
+                <div class="important">
+                    <strong>Important:</strong> Before publishing this policy, make sure your actual app provides a clear account/data deletion mechanism that satisfies Google Play's current requirements. Google Play requires account deletion to be available for apps offering account creation, including an appropriate in-app and web-based route where applicable.
+                </div>
+            </div>
+
+            <!-- Section 10: Children's Privacy -->
+            <div class="section" id="section10">
+                <h2>10. Children's Privacy</h2>
+                <p>Bingo Duel is not specifically designed to collect personal information from children.</p>
+                <p>We do not knowingly request unnecessary personal information from children.</p>
+                <p>If you believe that a child has provided personal information to us in a manner that is not appropriate, please contact us using the contact information provided in this Privacy Policy.</p>
+                <p>If the target audience or functionality of Bingo Duel changes to include children, we will review and update our privacy practices and comply with applicable Google Play Families requirements.</p>
+            </div>
+
+            <!-- Section 11: User-Generated Content -->
+            <div class="section" id="section11">
+                <h2>11. User-Generated Content</h2>
+                <p>Certain features, such as multiplayer chat, may allow users to submit content.</p>
+                <p>Users are responsible for the information and content they choose to submit.</p>
+                <div class="highlight">
+                    <strong>Do not submit:</strong>
+                    <ul style="margin-top: 10px; margin-left: 20px;">
+                        <li>Passwords</li>
+                        <li>Banking information</li>
+                        <li>Payment card information</li>
+                        <li>Personal addresses</li>
+                        <li>Government identification numbers</li>
+                        <li>Other highly sensitive information</li>
+                    </ul>
+                </div>
+                <p>We may moderate, remove, restrict, or retain user-generated content when reasonably necessary to operate the service, enforce rules, prevent abuse, or comply with legal requirements.</p>
+            </div>
+
+            <!-- Section 12: Cheating, Fraud, and Abuse Prevention -->
+            <div class="section" id="section12">
+                <h2>12. Cheating, Fraud, and Abuse Prevention</h2>
+                <p>To protect fair gameplay, we may monitor game-related information such as:</p>
+                <ul>
+                    <li>Match results</li>
+                    <li>Game actions</li>
+                    <li>Room activity</li>
+                    <li>Coin transactions</li>
+                    <li>Reward activity</li>
+                    <li>Account activity</li>
+                </ul>
+                <p>This information may be used to identify cheating, exploitation of game mechanics, fraudulent activity, unauthorized coin manipulation, or other abuse.</p>
+                <p>Accounts involved in serious abuse may be restricted, suspended, or terminated in accordance with our rules.</p>
+            </div>
+
+            <!-- Section 13: International Data Processing -->
+            <div class="section" id="section13">
+                <h2>13. International Data Processing</h2>
+                <p>Depending on the services used by Bingo Duel, information may be processed or stored on servers located in countries other than the country in which you live.</p>
+                <p>Third-party providers such as Google may process information as described in their applicable privacy documentation and contractual arrangements.</p>
+                <p>By using Bingo Duel, you acknowledge that such processing may occur where permitted by applicable law.</p>
+            </div>
+
+            <!-- Section 14: Your Privacy Choices -->
+            <div class="section" id="section14">
+                <h2>14. Your Privacy Choices</h2>
+                <p>Depending on your location and applicable law, you may have rights regarding your personal information.</p>
+                <p>These may include rights to:</p>
+                <ul>
+                    <li>Request access to certain information</li>
+                    <li>Request correction of inaccurate information</li>
+                    <li>Request deletion of information</li>
+                    <li>Request information about how your data is processed</li>
+                    <li>Object to or restrict certain processing where applicable</li>
+                </ul>
+                <p>To make a privacy request, contact us using the email address provided above. We may need to verify your identity or account ownership before completing certain requests.</p>
+            </div>
+
+            <!-- Section 15: Changes to This Privacy Policy -->
+            <div class="section" id="section15">
+                <h2>15. Changes to This Privacy Policy</h2>
+                <p>We may update this Privacy Policy from time to time.</p>
+                <p>When we make changes, we will update the "Last Updated" date at the beginning of this Privacy Policy.</p>
+                <p>If changes are significant, we may provide additional notice through the app or another appropriate method.</p>
+                <p>You should review this Privacy Policy periodically to stay informed about how Bingo Duel handles information.</p>
+            </div>
+
+            <!-- Section 16: Contact Us -->
+            <div class="section" id="section16">
+                <h2>16. Contact Us</h2>
+                <p>If you have questions, concerns, or requests regarding this Privacy Policy or your information, contact:</p>
+                <div class="contact-box">
+                    <strong>Bingo Duel / Rising Studio</strong>
+                    <p><strong>Email:</strong> <a href="mailto:support@risingstudio.com">anshpujani@gmail.com</a></p>
+                    <p><strong>App:</strong> Bingo Duel</p>
+                    <p><strong>Package Name:</strong> com.risingstudio.bingoduel</p>
+                </div>
+            </div>
+
+            <!-- Section 17: Consent and Acknowledgment -->
+            <div class="section" id="section17">
+                <h2>17. Consent and Acknowledgment</h2>
+                <p>By using Bingo Duel, you acknowledge that you have read and understood this Privacy Policy.</p>
+                <p>Where applicable law or Google Play requirements require consent or additional disclosures for specific types of data collection, we will provide the appropriate disclosures and consent mechanisms.</p>
+                <div class="highlight">
+                    <strong class="last-updated">Last Updated: August 26, 2026</strong>
+                </div>
+            </div>
+        </div>
+<a href="index.html" class="back-home-btn-float">
+    <span class="back-icon-float">←</span>
+    <span>Back</span>
+</a>
+        <footer>
+            <p><strong>Bingo Duel Privacy Policy</strong></p>
+            <p>Developer: Rising Studio | Package: com.risingstudio.bingoduel</p>
+            <p style="margin-top: 20px; font-size: 0.85em; color: #999;">
+                © 2026 Rising Studio. All rights reserved. This privacy policy is provided for informational purposes and compliance with Google Play Store requirements.
+            </p>
+        </footer>
+    </div>
+</body>
+</html>
