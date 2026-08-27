@@ -14,6 +14,7 @@
 <header class="topbar">
   <div class="brand">🎯 <span>BINGO DUEL</span></div>
   <div class="topbar-right">
+      <button id="btn-exchange"><a href="exchange.html">🛒</a></button>
     <button id="coin-chip" class="coin-chip" title="Your coins">
       🪙 <span id="coin-balance">100</span>
     </button>
@@ -118,10 +119,10 @@
     margin-bottom: 20px;
   ">
     <button class="stake-chip" data-stake="0">Free</button>
-    <button class="stake-chip" data-stake="10">10 🪙</button>
-    <button class="stake-chip" data-stake="20">20 🪙</button>
     <button class="stake-chip" data-stake="50">50 🪙</button>
-    <button class="stake-chip" data-stake="100">100 🪙</button>
+    <button class="stake-chip" data-stake="100">20 🪙</button>
+    <button class="stake-chip" data-stake="200">200 🪙</button>
+    <button class="stake-chip" data-stake="500">500 🪙</button>
   </div>
   <p style="
     color: var(--text-lo);
@@ -352,7 +353,7 @@
         <div class="skin-card-rarity mythic">MYTHIC</div>
       </button>
       <!-- GALAXY -->
-      <button class="skin-card" data-skin="galaxy">
+      <button class="skin-card" data-skin="cosmic">
         <div class="skin-card-emoji">🌌</div>
         <div class="skin-card-name">Galaxy</div>
         <div class="skin-card-desc">Cosmic</div>
@@ -388,7 +389,7 @@
 
     <button id="btn-watch-ad" class="btn primary full">
       📺 Watch Ad
-      <span id="ad-reward-sub" class="coin-btn-sub">+10 coins</span>
+      <span id="ad-reward-sub" class="coin-btn-sub">+5 coins</span>
     </button>
 
     <div class="coin-stats-section">

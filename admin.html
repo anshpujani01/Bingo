@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Bingo Duel — Exchange Admin</title>
+
+  <link rel="stylesheet" href="admin.css">
+</head>
+
+<body>
+
+<div class="admin-page">
+
+  <header class="admin-header">
+    <div>
+      <h1>🪙 Exchange Admin</h1>
+      <p>Manage Bingo Duel coin purchases and withdrawals</p>
+    </div>
+
+    <button id="back-btn" class="back-btn">
+      ← Game
+    </button>
+  </header>
+
+
+  <!-- DASHBOARD -->
+
+  <section class="dashboard">
+
+    <div class="stat-card">
+      <span>🪙 Pending Buy</span>
+      <strong id="pending-buy">0</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>💸 Pending Sell</span>
+      <strong id="pending-sell">0</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>📋 Total Requests</span>
+      <strong id="total-requests">0</strong>
+    </div>
+
+  </section>
+
+<div class="admin-card">
+  <div class="admin-card-icon">🪙</div>
+
+  <div class="admin-card-content">
+    <span class="admin-card-label">
+      TOTAL COINS IN GAME
+    </span>
+
+    <strong id="total-coins">
+      0
+    </strong>
+
+    <small>
+      Coins held by all player accounts
+    </small>
+  </div>
+</div>
+
+
+<div class="admin-card">
+  <div class="admin-card-icon">👥</div>
+
+  <div class="admin-card-content">
+    <span class="admin-card-label">
+      TOTAL ACCOUNTS
+    </span>
+
+    <strong id="total-accounts">
+      0
+    </strong>
+  </div>
+</div>
+<p id="admin-error"></p>
+  <!-- BUY REQUESTS -->
+
+  <section class="admin-card">
+
+    <div class="section-heading">
+      <div>
+        <h2>🪙 Buy Requests</h2>
+        <p>Verify FamPay payments and credit coins.</p>
+      </div>
+    </div>
+
+    <div id="buy-requests" class="requests">
+      <div class="loading">Loading...</div>
+    </div>
+
+  </section>
+
+
+  <!-- SELL REQUESTS -->
+
+  <section class="admin-card">
+
+    <div class="section-heading">
+      <div>
+        <h2>💸 Sell Requests</h2>
+        <p>Process player withdrawal requests.</p>
+      </div>
+    </div>
+
+    <div id="sell-requests" class="requests">
+      <div class="loading">Loading...</div>
+    </div>
+
+  </section>
+
+
+  <!-- SETTINGS -->
+
+  <section class="admin-card">
+
+    <div class="section-heading">
+      <div>
+        <h2>⚙️ Exchange Settings</h2>
+        <p>Control prices and payment information.</p>
+      </div>
+    </div>
+
+
+    <div class="settings-grid">
+
+      <div>
+        <label>Buy Rate — Rupees</label>
+        <input id="buy-rupees" type="number">
+      </div>
+
+      <div>
+        <label>Buy Rate — Coins</label>
+        <input id="buy-coins" type="number">
+      </div>
+
+      <div>
+        <label>Sell Rate — Rupees</label>
+        <input id="sell-rupees" type="number">
+      </div>
+
+      <div>
+        <label>Sell Rate — Coins</label>
+        <input id="sell-coins" type="number">
+      </div>
+
+      <div>
+        <label>Minimum Purchase ₹</label>
+        <input id="min-purchase" type="number">
+      </div>
+
+      <div>
+        <label>Minimum Withdrawal Coins</label>
+        <input id="min-withdrawal" type="number">
+      </div>
+
+    </div>
+
+
+    <div class="setting-row">
+
+      <div>
+        <strong>Buying</strong>
+        <p>Allow players to purchase coins.</p>
+      </div>
+
+      <label class="switch">
+        <input id="buying-enabled" type="checkbox">
+        <span></span>
+      </label>
+
+    </div>
+
+
+    <div class="setting-row">
+
+      <div>
+        <strong>Selling</strong>
+        <p>Allow players to withdraw coins.</p>
+      </div>
+
+      <label class="switch">
+        <input id="selling-enabled" type="checkbox">
+        <span></span>
+      </label>
+
+    </div>
+
+
+    <label>FamPay / UPI ID</label>
+
+    <input
+      id="payment-upi"
+      type="text"
+      placeholder="example@upi"
+    >
+
+
+    <label>Payment Instructions</label>
+
+    <textarea
+      id="payment-info"
+      rows="4"
+      placeholder="Tell players how to pay..."
+    ></textarea>
+
+
+    <label>Payment QR Image URL</label>
+
+    <input
+      id="payment-qr"
+      type="text"
+      placeholder="https://..."
+    >
+
+
+    <div class="qr-preview">
+      <img id="qr-preview-img" alt="QR Preview">
+    </div>
+
+
+    <button
+      id="save-settings"
+      class="primary-btn"
+    >
+      💾 SAVE SETTINGS
+    </button>
+
+  </section>
+
+</div>
+
+
+<div id="toast" class="toast"></div>
+
+<script type="module" src="admin.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Bingo Duel — Coin Exchange</title>
+  <link rel="stylesheet" href="exchange.css">
+</head>
+
+<body>
+
+<div class="exchange-page">
+
+  <header class="exchange-header">
+    <button id="back-btn" class="back-btn">←</button>
+
+    <div>
+      <h1>🪙 Coin Exchange</h1>
+      <p>Buy or sell Bingo Duel coins</p>
+    </div>
+  </header>
+
+  <section class="balance-card">
+    <span>Your Balance</span>
+    <strong>🪙 <span id="balance">0</span></strong>
+    <small>Game Coins</small>
+  </section>
+
+  <div class="tabs">
+    <button id="buy-tab" class="tab active">BUY COINS</button>
+    <button id="sell-tab" class="tab">SELL COINS</button>
+  </div>
+
+  <!-- ================= BUY ================= -->
+
+  <section id="buy-section" class="exchange-section">
+
+    <div class="section-title">
+      <span>🪙</span>
+      <div>
+        <h2>Buy Coins</h2>
+        <p>Pay using FamPay and submit your UTR.</p>
+      </div>
+    </div>
+
+    <div id="packages" class="packages"></div>
+
+    <!-- FAMPAY PAYMENT -->
+
+    <div class="qr-payment-box">
+
+  <h3>📱 Pay via UPI</h3>
+
+  <p>Scan the QR code using your UPI app</p>
+
+  <div class="qr-container">
+    <img
+      id="payment-qr"
+      src="assets/payment-qr.png"
+      alt="UPI Payment QR Code"
+    >
+  </div>
+
+
+
+      <div class="upi-row">
+
+        <div>
+          <small>UPI ID</small>
+          <strong id="payment-upi">
+            Loading...
+          </strong>
+        </div>
+<a id="upi-payment-link" href="#">
+  <button id="upi-pay-btn" type="button">
+    💳 Pay with UPI
+  </button>
+</a>
+        <button id="copy-upi" class="copy-btn">
+          📋 COPY
+        </button>
+
+      </div>
+
+      <div class="payment-instructions">
+        <strong>How to pay</strong>
+
+        <ol>
+          <li>Select your coin package.</li>
+          <li>Scan the QR with your UPI app.</li>
+          <li>Pay the same amount you selected.</li>
+          <li>Enter your UTR below.</li>
+          <li>Submit your request.</li>
+          <li>Your will get coins under 12hr.</li>
+        </ol>
+      </div>
+
+    </div>
+
+    <!-- BUY FORM -->
+
+    <div id="buy-form" class="form-card">
+
+      <label>Selected Package</label>
+
+      <input
+        id="buy-amount"
+        type="text"
+        readonly
+        placeholder="Select a package"
+      >
+
+      <label>UTR / Transaction ID</label>
+
+      <input
+        id="buy-utr"
+        type="text"
+        maxlength="100"
+        autocomplete="off"
+        placeholder="Enter UTR / Transaction ID"
+      >
+
+      <p class="form-help">
+        Your coins will be added after the payment is verified by the admin.
+      </p>
+
+      <button id="submit-buy" class="primary-btn">
+        SUBMIT BUY REQUEST
+      </button>
+
+    </div>
+
+  </section>
+
+  <!-- ================= SELL ================= -->
+
+  <section id="sell-section" class="exchange-section hidden">
+
+    <div class="section-title">
+      <span>💸</span>
+
+      <div>
+        <h2>Sell Coins</h2>
+        <p>Request payment to your UPI account.</p>
+      </div>
+    </div>
+
+    <div class="form-card">
+
+      <label>Coins to Sell</label>
+
+      <input
+        id="sell-coins"
+        type="number"
+        min="1"
+        placeholder="Enter coins"
+      >
+
+      <div class="calculation">
+        <span>You will receive</span>
+
+        <strong>
+          ₹<span id="sell-value">0</span>
+        </strong>
+      </div>
+
+      <label>UPI ID</label>
+
+      <input
+        id="sell-upi"
+        type="text"
+        maxlength="100"
+        autocomplete="off"
+        placeholder="example@upi"
+      >
+
+      <button id="submit-sell" class="primary-btn">
+        REQUEST PAYMENT
+      </button>
+
+    </div>
+
+    <div class="warning-box">
+      ⚠️ Your coins will be reserved when you submit the withdrawal request.
+    </div>
+
+  </section>
+
+  <!-- ================= HISTORY ================= -->
+
+  <section class="history-section">
+
+    <div class="section-title">
+      <span>📜</span>
+
+      <div>
+        <h2>My Requests</h2>
+        <p>Your recent exchange requests</p>
+      </div>
+    </div>
+
+    <div id="requests">
+      <div class="loading">Loading...</div>
+    </div>
+
+  </section>
+
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script type="module" src="exchange.js"></script>
+
+</body>
+</html>

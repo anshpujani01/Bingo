@@ -58,11 +58,13 @@ const STREAK_BONUS = { 2: 1, 3: 2, 4: 3, 5: 5, 10: 10 }; // awarded once when st
 const DAILY_REWARD = 10;
 const DAILY_MS = 24 * 60 * 60 * 1000;
 
-const AD_REWARD = 10;
-const AD_DAILY_CAP = 50;
+const AD_REWARD = 5;
+const AD_DAILY_CAP = 20;
 const AD_WATCH_MS = 5000; // simulated ad duration
 
-export const STAKE_OPTIONS = [0, 10, 20, 50, 100];
+const STAKE_HOUSE_FEE = 0.10; // 10% house fee on stake winnings
+
+export const STAKE_OPTIONS = [0, 50, 100, 200, 500];
 
 // Prices tiered roughly by rarity. classic stays free; everything else is
 // locked until purchased. skin.js reads this map to render lock/price state
@@ -74,7 +76,7 @@ export const SKIN_PRICES = {
   ice: 200,
   matrix: 999,
   gold: 500,
-  galaxy: 200,
+  cosmic: 599,
   diamond: 300,
 };
 
@@ -424,6 +426,7 @@ export async function deductStake(roomCode, round, stake) {
 
 // Called by BOTH clients when a room finishes; only the actual winner's
 // client ever pays itself out, and only once per round.
+// ✅ FIXED: Now applies 10% house fee to stake winnings
 export async function recordFriendResult({ won, roomCode, round, stake }) {
   const uid = currentUid;
   stake = Number(stake || 0);
@@ -450,14 +453,23 @@ export async function recordFriendResult({ won, roomCode, round, stake }) {
   const gotPayout = await claimOnce(uid, payoutClaimId, `Match winnings (room ${roomCode})`);
   if (!gotPayout) return;
 
-  const total = stake * 2;
+  // ✅ FIXED: Calculate total pot and apply 10% house fee
+  const totalPot = stake * 2;
+  const houseFee = Math.floor(totalPot * STAKE_HOUSE_FEE);
+  const total = totalPot - houseFee;
+
   const tx = await applyDelta(uid, total);
   if (!tx.committed) return;
   const newBalance = tx.snapshot.val();
-  await writeHistory(uid, `Match winnings (room ${roomCode})`, total, `${roomCode}_r${round}`, newBalance);
+  
+  // ✅ Updated: History now mentions the fee was deducted
+  await writeHistory(uid, `Match winnings (room ${roomCode}) - 10% fee deducted`, total, `${roomCode}_r${round}`, newBalance);
+  
   await updateStats(uid, (stats) => { stats.totalEarned = (stats.totalEarned || 0) + total; return stats; });
   showCoinFloat(total);
-  toast(`🏆 You won ${total} coins from the stake!`, 'select');
+  
+  // ✅ Updated: Toast now shows fee breakdown
+  toast(`🏆 You won ${total} coins! (Pot: ${totalPot} - 10% fee: ${houseFee})`, 'select');
 }
 
 /* ------------------------------------------------------------------ */
@@ -527,7 +539,7 @@ export async function purchaseSkin(skinName) {
     return data;
   });
 
-if (outcome === 'insufficient' || !tx.committed) {
+  if (outcome === 'insufficient' || !tx.committed) {
     return { ok: false, message: `Not enough coins — ${skinName} costs ${price} coins.` };
   }
   if (outcome === 'alreadyOwned') {
@@ -548,87 +560,109 @@ if (outcome === 'insufficient' || !tx.committed) {
 // state (a "skin unlocked" charge in coin history with no matching
 // ownership) and grants the skin — no re-charge, since they already paid.
 async function healOrphanedSkinPurchases(uid) {
-  try {
-    const [histSnap, econSnap] = await Promise.all([
-      get(ref(db, `coinHistory/${uid}`)),
-      get(ref(db, `economy/${uid}/ownedSkins`)),
-    ]);
-    const history = histSnap.val() || {};
-    const owned = econSnap.val() || {};
-    const paidFor = new Set();
-    Object.values(history).forEach((entry) => {
-      const match = /^Unlocked (\w+) skin$/.exec(entry?.reason || '');
-      if (match && entry.amount < 0 && SKIN_PRICES[match[1]] > 0) paidFor.add(match[1]);
-    });
-    for (const skinName of paidFor) {
-      if (!owned[skinName]) {
-        await set(ref(db, `economy/${uid}/ownedSkins/${skinName}`), true);
-      }
+  const histRef = ref(db, `coinHistory/${uid}`);
+  const snap = await get(histRef);
+  if (!snap.exists()) return;
+  const hist = snap.val();
+  const skinPurchases = Object.values(hist || {})
+    .filter((h) => h.reason && h.reason.startsWith('Unlocked ') && h.reason.endsWith(' skin'));
+
+  for (const entry of skinPurchases) {
+    const match = entry.reason.match(/^Unlocked (\w+) skin$/);
+    if (!match) continue;
+    const skinName = match[1];
+    if (ownedSkins[skinName]) continue; // already owned, skip
+
+    // This skin was charged but never granted. Grant it now (no re-charge).
+    console.log(`Granting orphaned skin: ${skinName}`);
+    const econRef = ref(db, `economy/${uid}`);
+    try {
+      await runTransaction(econRef, (data) => {
+        data = data || {};
+        data.ownedSkins = data.ownedSkins || {};
+        if (!data.ownedSkins[skinName]) {
+          data.ownedSkins[skinName] = true;
+        }
+        return data;
+      });
+    } catch (e) {
+      console.error(`Could not heal orphaned skin ${skinName}:`, e);
     }
-  } catch (e) {
-    console.warn('Skin ownership repair check failed:', e);
   }
 }
 
-/* ==================================================================== */
-/* UI — coin chip, coin panel, rewarded-ad modal, stake selector,       */
-/* floating +/- notifications. Markup lives in index.html; this file    */
-/* only wires behavior into it (same split as skin.js/modal-skins).     */
-/* ==================================================================== */
+/* ------------------------------------------------------------------ */
+/* UI: coin chip, modals, stake selector, toasts                       */
+/* ------------------------------------------------------------------ */
 
 function injectFloatStack() {
-  if (document.getElementById('coin-float-stack')) return;
   const stack = document.createElement('div');
   stack.id = 'coin-float-stack';
-  stack.className = 'coin-float-stack';
+  stack.style.cssText = `
+    position: fixed;
+    bottom: 100px;
+    right: 20px;
+    pointer-events: none;
+    z-index: 10000;
+  `;
   document.body.appendChild(stack);
 }
 
 function wireUIEvents() {
-  document.getElementById('coin-chip')?.addEventListener('click', openPanel);
+  const chipBtn = document.getElementById('coin-chip');
+  const closeBtn = document.getElementById('btn-close-coin-panel');
+  const dailyBtn = document.getElementById('btn-daily-reward');
+  const adBtn = document.getElementById('btn-watch-ad');
+  const adCloseBtn = document.getElementById('btn-close-ad-modal');
+  const adClaimBtn = document.getElementById('btn-ad-claim');
 
-  document.querySelector('#modal-coins .coin-modal-backdrop')?.addEventListener('click', closePanel);
-  document.getElementById('coins-modal-close')?.addEventListener('click', closePanel);
-
-  document.getElementById('btn-daily-reward')?.addEventListener('click', handleDailyRewardClick);
-  document.getElementById('btn-watch-ad')?.addEventListener('click', handleWatchAdClick);
-
-  document.getElementById('btn-ad-claim')?.addEventListener('click', handleAdClaimClick);
-  document.getElementById('btn-ad-close')?.addEventListener('click', closeAdModal);
-  document.querySelector('#modal-rewarded-ad .coin-modal-backdrop')?.addEventListener('click', () => {
-    if (!adCompleted) closeAdModal(); // backdrop click never counts as a claim
-  });
+  if (chipBtn) chipBtn.addEventListener('click', () => openPanel());
+  if (closeBtn) closeBtn.addEventListener('click', () => closePanel());
+  if (dailyBtn) dailyBtn.addEventListener('click', () => handleDailyRewardClick());
+  if (adBtn) adBtn.addEventListener('click', () => handleWatchAdClick());
+  if (adCloseBtn) adCloseBtn.addEventListener('click', () => closeAdModal());
+  if (adClaimBtn) adClaimBtn.addEventListener('click', () => handleAdClaimClick());
 
   document.querySelectorAll('#stake-options .stake-chip').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const value = Number(btn.getAttribute('data-stake')) || 0;
-      if (value > 0 && !canAffordStake(value)) {
-        toast(`You need ${value} coins to select this stake.`, 'receive');
-        return;
-      }
-      setSelectedStake(value);
+      const stake = Number(btn.getAttribute('data-stake')) || 0;
+      setSelectedStake(stake);
     });
   });
-
-  updateStakeUI();
-  setInterval(updateDailyRewardLabel, 30000);
 }
 
 function openPanel() {
   const modal = document.getElementById('modal-coins');
+
   if (!modal) return;
+
   modal.classList.add('active');
   document.body.style.overflow = 'hidden';
+
   renderPanel();
 }
 
+
 function closePanel() {
   const modal = document.getElementById('modal-coins');
+
   if (!modal) return;
+
   modal.classList.remove('active');
   document.body.style.overflow = '';
 }
 
+
+/* Coins modal close button */
+const coinsModalClose =
+  document.getElementById('coins-modal-close');
+
+if (coinsModalClose) {
+  coinsModalClose.addEventListener(
+    'click',
+    closePanel
+  );
+}
 async function handleDailyRewardClick() {
   const btn = document.getElementById('btn-daily-reward');
   if (btn) btn.disabled = true;

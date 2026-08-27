@@ -58,7 +58,7 @@ const SKIN_CONFIG = {
     rarity: 'MYTHIC',
     color: '#d0feff',
   },
-  galaxy: {
+  cosmic: {
     name: 'Galaxy',
     emoji: '🌌',
     desc: 'Cosmic Expanse',
@@ -72,6 +72,7 @@ const SKIN_CONFIG = {
     rarity: 'EPIC',
     color: '#00ff41',
   },
+
 };
 
 const STORAGE_KEY = 'bingoDuelSkin';

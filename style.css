@@ -904,7 +904,574 @@ body.winner-glow .app-bg { animation: winnerBg 2.4s ease-in-out infinite alterna
   animation: matrixActivate 1.8s ease-in-out infinite;
   text-decoration: none;
 }
+/* ============================================================================
+   COSMIC ASCENDANT — PERFORMANCE OPTIMIZED
+   Mobile-first / Android WebView optimized
+   ============================================================================ */
 
+/* ============================================================================
+   LIGHTWEIGHT ANIMATIONS
+   ============================================================================ */
+
+@keyframes starTwinkle {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+/* Lightweight marked-cell entrance.
+   Uses transform + opacity instead of constantly repainting gradients. */
+@keyframes diamondBurst {
+  0% {
+    transform: scale(0.88);
+    opacity: 0.65;
+  }
+
+  55% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Lightweight winning-line pulse.
+   No huge shadow animation. */
+@keyframes cosmicLineGlow {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+
+  50% {
+    transform: scale(1.015);
+    opacity: 1;
+  }
+}
+
+/* Lightweight victory animation */
+@keyframes cosmicVictory {
+  0% {
+    transform: scale(0.7) rotate(-15deg);
+    opacity: 0;
+  }
+
+  55% {
+    transform: scale(1.08) rotate(5deg);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+/* ============================================================================
+   COSMIC ASCENDANT VARIABLES
+   ============================================================================ */
+
+[data-skin="cosmic"] {
+  --cosmic-bg:
+    linear-gradient(
+      135deg,
+      #0a0015 0%,
+      #1a0033 25%,
+      #0f001a 50%,
+      #1a0033 75%,
+      #0a0015 100%
+    );
+
+  --cosmic-purple: #8a2be2;
+  --cosmic-violet: #4b0082;
+  --cosmic-pink: #ba55d3;
+  --cosmic-light: #d8b0ff;
+  --cosmic-bright: #da70d6;
+  --cosmic-white: #f0d9ff;
+}
+
+/* ============================================================================
+   BOARD
+   ============================================================================ */
+
+[data-skin="cosmic"] .board-section {
+  background: var(--cosmic-bg);
+
+  border: 2px solid rgba(186, 85, 211, 0.55) !important;
+
+  /*
+    Reduced from multiple 40px/80px shadows.
+    One moderate outer glow + one inset glow.
+  */
+  box-shadow:
+    0 0 24px rgba(138, 43, 226, 0.32),
+    inset 0 0 20px rgba(75, 0, 130, 0.14) !important;
+
+  position: relative;
+  overflow: hidden;
+
+  /*
+    Helps the browser isolate the board's rendering.
+  */
+  contain: paint;
+}
+
+/* ============================================================================
+   STATIC STARFIELD
+   ============================================================================ */
+
+[data-skin="cosmic"] .board-section::before {
+  content: '';
+
+  position: absolute;
+  inset: 0;
+
+  background:
+    radial-gradient(
+      2px 2px at 20px 30px,
+      rgba(255, 255, 255, 0.75),
+      transparent
+    ),
+    radial-gradient(
+      2px 2px at 60px 70px,
+      rgba(255, 255, 255, 0.55),
+      transparent
+    ),
+    radial-gradient(
+      1px 1px at 50px 50px,
+      rgba(255, 255, 255, 0.75),
+      transparent
+    ),
+    radial-gradient(
+      1px 1px at 130px 80px,
+      rgba(255, 255, 255, 0.55),
+      transparent
+    ),
+    radial-gradient(
+      2px 2px at 90px 10px,
+      rgba(255, 255, 255, 0.65),
+      transparent
+    ),
+    radial-gradient(
+      1px 1px at 150px 150px,
+      rgba(255, 255, 255, 0.5),
+      transparent
+    ),
+    radial-gradient(
+      2px 2px at 200px 100px,
+      rgba(186, 85, 211, 0.45),
+      transparent
+    ),
+    radial-gradient(
+      1px 1px at 250px 200px,
+      rgba(138, 43, 226, 0.5),
+      transparent
+    );
+
+  background-size: 300px 300px;
+
+  /*
+    Removed:
+    background-attachment: fixed;
+  */
+
+  pointer-events: none;
+
+  border-radius: inherit;
+
+  /*
+    Only ONE lightweight board-level animation.
+  */
+  animation: starTwinkle 5s ease-in-out infinite;
+
+  opacity: 0.75;
+
+  /*
+    Keeps this layer from interfering with interactions.
+  */
+  z-index: 0;
+}
+
+/* ============================================================================
+   LIGHTWEIGHT BOARD OVERLAY
+   ============================================================================ */
+
+[data-skin="cosmic"] .board-section::after {
+  content: '';
+
+  position: absolute;
+  inset: 0;
+
+  /*
+    Static gradient instead of continuously animated
+    holographicShimmer + hue-rotate().
+  */
+  background:
+    linear-gradient(
+      135deg,
+      transparent 0%,
+      rgba(186, 85, 211, 0.045) 50%,
+      transparent 100%
+    );
+
+  pointer-events: none;
+
+  border-radius: inherit;
+
+  z-index: 0;
+}
+
+/* ============================================================================
+   CELLS
+   ============================================================================ */
+
+[data-skin="cosmic"] .cell {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(138, 43, 226, 0.13),
+      rgba(75, 0, 130, 0.09)
+    );
+
+  border: 2px solid rgba(186, 85, 211, 0.48);
+
+  color: var(--cosmic-light);
+
+  text-shadow:
+    0 0 6px rgba(186, 85, 211, 0.65);
+
+  font-weight: 900;
+  font-size: 22px;
+
+  /*
+    Reduced from three large shadows.
+  */
+  box-shadow:
+    inset 0 1px 5px rgba(186, 85, 211, 0.12),
+    0 0 9px rgba(138, 43, 226, 0.22);
+
+  /*
+    IMPORTANT:
+    Do NOT use transition: all.
+    It can cause unnecessary interpolation of expensive properties.
+  */
+  transition:
+    transform 0.16s ease,
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+
+  position: relative;
+  overflow: hidden;
+
+  /*
+    Makes the cells independent rendering areas.
+  */
+  contain: paint;
+
+  /*
+    Prevents the cell from creating unnecessary layout work.
+  */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ============================================================================
+   REMOVED CONTINUOUS CELL SHIMMER
+   ============================================================================
+
+   Previously every cell had an animated ::before element.
+
+   That created:
+   25 cells × continuous animation × gradient rendering.
+
+   We intentionally keep this pseudo-element available only for
+   important states below.
+   */
+
+/* ============================================================================
+   CALLABLE CELL
+   ============================================================================ */
+
+[data-skin="cosmic"] .cell.callable {
+  cursor: pointer;
+}
+
+/*
+  Desktop / pointer devices.
+  Keep hover effect lightweight.
+*/
+@media (hover: hover) and (pointer: fine) {
+  [data-skin="cosmic"] .cell.callable:hover {
+    background:
+      linear-gradient(
+        135deg,
+        rgba(186, 85, 211, 0.24),
+        rgba(138, 43, 226, 0.16)
+      );
+
+    border-color: var(--cosmic-bright);
+
+    box-shadow:
+      inset 0 1px 7px rgba(186, 85, 211, 0.2),
+      0 0 18px rgba(186, 85, 211, 0.48);
+
+    transform: translateY(-2px) scale(1.025);
+
+    text-shadow:
+      0 0 9px rgba(186, 85, 211, 0.9);
+  }
+}
+
+/* ============================================================================
+   TOUCH / ACTIVE
+   ============================================================================ */
+
+[data-skin="cosmic"] .cell.callable:active {
+  transform: scale(0.97);
+
+  box-shadow:
+    inset 0 1px 5px rgba(186, 85, 211, 0.18),
+    0 0 12px rgba(186, 85, 211, 0.35);
+}
+
+/* ============================================================================
+   MARKED CELL
+   ============================================================================ */
+
+[data-skin="cosmic"] .cell.marked {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(186, 85, 211, 0.34),
+      rgba(138, 43, 226, 0.25)
+    );
+
+  border-color: var(--cosmic-bright);
+
+  color: var(--cosmic-white);
+
+  /*
+    Reduced glow.
+  */
+  box-shadow:
+    inset 0 1px 7px rgba(186, 85, 211, 0.25),
+    0 0 22px rgba(186, 85, 211, 0.55);
+
+  text-decoration: line-through;
+  text-decoration-color: var(--cosmic-bright);
+  text-decoration-thickness: 2px;
+
+  /*
+    Animation only happens when the class is added.
+    It does NOT run continuously.
+  */
+  animation:
+    diamondBurst 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  z-index: 1;
+}
+
+/* ============================================================================
+   WINNING LINE
+   ============================================================================ */
+
+[data-skin="cosmic"] .cell.in-line {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(186, 85, 211, 0.42),
+      rgba(138, 43, 226, 0.34)
+    );
+
+  border-color: var(--cosmic-bright);
+
+  color: var(--cosmic-white);
+
+  /*
+    Strong but significantly cheaper than the original
+    40/80/120/160px stack.
+  */
+  box-shadow:
+    inset 0 1px 8px rgba(186, 85, 211, 0.3),
+    0 0 28px rgba(186, 85, 211, 0.7);
+
+  text-decoration: none;
+
+  text-shadow:
+    0 0 14px rgba(186, 85, 211, 0.95),
+    0 0 25px rgba(138, 43, 226, 0.65);
+
+  /*
+    Only winning cells animate.
+  */
+  animation:
+    cosmicLineGlow 1.6s ease-in-out infinite;
+
+  position: relative;
+
+  z-index: 2;
+}
+
+/* ============================================================================
+   WINNING LINE LIGHT EFFECT
+   ============================================================================ */
+
+[data-skin="cosmic"] .cell.in-line::after {
+  content: '';
+
+  position: absolute;
+
+  /*
+    Keep effect inside the cell instead of expanding 50% outside it.
+  */
+  inset: 10%;
+
+  background:
+    radial-gradient(
+      circle,
+      rgba(186, 85, 211, 0.28) 0%,
+      transparent 65%
+    );
+
+  pointer-events: none;
+
+  opacity: 0.7;
+
+  /*
+    No meteor animation here.
+    This is intentionally static to reduce GPU work.
+  */
+}
+
+/* ============================================================================
+   VICTORY EMOJI
+   ============================================================================ */
+
+[data-skin="cosmic"] .winner-emoji {
+  animation:
+    cosmicVictory
+    0.9s
+    cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+
+  /*
+    Avoid expensive animated filters.
+  */
+  filter: none !important;
+}
+
+/* ============================================================================
+   PREVIEW GRID
+   ============================================================================ */
+
+[data-skin="cosmic"] .preview-grid .cell {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(138, 43, 226, 0.11),
+      rgba(75, 0, 130, 0.07)
+    );
+
+  border: 1.5px solid rgba(186, 85, 211, 0.38);
+
+  color: var(--cosmic-light);
+
+  text-shadow:
+    0 0 5px rgba(186, 85, 211, 0.55);
+
+  /*
+    Preview cards don't need large glow.
+  */
+  box-shadow:
+    0 0 7px rgba(138, 43, 226, 0.16);
+
+  font-size: 18px;
+
+  animation: none !important;
+}
+
+/* ============================================================================
+   MOBILE OPTIMIZATION
+   ============================================================================ */
+
+@media (max-width: 480px) {
+
+  [data-skin="cosmic"] .cell {
+    font-size: 20px;
+
+    border-width: 1.5px;
+
+    border-radius: 10px;
+
+    box-shadow:
+      inset 0 1px 4px rgba(186, 85, 211, 0.1),
+      0 0 7px rgba(138, 43, 226, 0.18);
+  }
+
+  [data-skin="cosmic"] .board-section {
+    border-width: 2px !important;
+
+    box-shadow:
+      0 0 18px rgba(138, 43, 226, 0.28),
+      inset 0 0 14px rgba(75, 0, 130, 0.12) !important;
+  }
+
+  [data-skin="cosmic"] .cell.in-line {
+    box-shadow:
+      inset 0 1px 6px rgba(186, 85, 211, 0.25),
+      0 0 20px rgba(186, 85, 211, 0.58);
+  }
+
+  [data-skin="cosmic"] .cell.marked {
+    box-shadow:
+      inset 0 1px 6px rgba(186, 85, 211, 0.22),
+      0 0 16px rgba(186, 85, 211, 0.48);
+  }
+}
+
+/* ============================================================================
+   VERY LOW-END DEVICE MODE
+   ============================================================================ */
+
+@media (max-width: 480px) and (prefers-reduced-motion: no-preference) {
+
+  /*
+    Keep only important gameplay animations.
+    Normal board remains completely static.
+  */
+
+  [data-skin="cosmic"] .board-section::before {
+    animation-duration: 8s;
+  }
+
+  [data-skin="cosmic"] .cell:not(.marked):not(.in-line) {
+    animation: none !important;
+  }
+}
+
+/* ============================================================================
+   ACCESSIBILITY / REDUCED MOTION
+   ============================================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+  [data-skin="cosmic"] .board-section::before,
+  [data-skin="cosmic"] .board-section::after,
+  [data-skin="cosmic"] .cell,
+  [data-skin="cosmic"] .cell::before,
+  [data-skin="cosmic"] .cell::after,
+  [data-skin="cosmic"] .cell.marked,
+  [data-skin="cosmic"] .cell.in-line,
+  [data-skin="cosmic"] .winner-emoji {
+    animation: none !important;
+    transition: none !important;
+  }
+}
 /* ====================================================================== */
 /* SKIN ANIMATIONS                                                       */
 /* ====================================================================== */
